@@ -1,0 +1,86 @@
+:root,
+[data-mode*="default"] {
+  /* Surface tokens are for  */
+  --surface-base-background: light-dark(white, var(--colour-grey-900));
+  --surface-base-text: light-dark(var(--colour-grey-900), var(--colour-grey-050));
+  --surface-raised-background: light-dark(var(--colour-grey-050), var(--colour-grey-950));
+  --surface-raised-border: light-dark(var(--colour-grey-100), var(--colour-grey-900));
+  --surface-raised-text: var(--surface-base-text);
+  --surface-raised-radius: var(--size-radius);
+  --surface-raised-shadow: 0 2px 4px color-mix(in srgb, var(--surface-raised-border) 50%, transparent 50%);
+
+  --content-container-width: round(clamp(450px, 90vw, 600px), var(--size-gap));
+  --content-container-padding: round(2vw, var(--size-gap));
+  --content-container-gap: round(up, clamp(1lh, 5vw, 2lh), var(--size-gap));
+  --content-figure-width: min(calc(1.2 * var(--content-container-width)), 95vw);
+  --content-full-width: 1280px;
+
+  --content-body-font: var(--font-sans);
+  --content-body-line-height: 1.45;
+  --content-body-font-size: var(--size-text);
+
+  --content-heading-font: var(--font-display);
+  --content-heading-line-height: 1.5;
+  --content-heading-font-size: round(clamp(2rem, 10vw, 3rem), var(--size-gap));
+  --content-heading-font-weight: 600;
+
+  --content-display-font: var(--font-display);
+  --content-display-line-height: 1.125;
+  --content-display-font-size: round(clamp(3rem, 10vw, 5rem), var(--size-gap));
+  --content-display-font-weight: 600;
+
+  --content-code-font: var(--font-mono);
+  --content-code-line-height: 1.45;
+  --content-code-font-size: round(calc(0.8 * var(--size-text)), var(--size-gap));
+
+  --syntax-text: light-dark(var(--colour-grey-950), var(--colour-grey-100));
+  --syntax-comment-text: light-dark(var(--colour-grey-400), var(--colour-grey-600));
+  --syntax-function-text: light-dark(var(--colour-blue-800), var(--colour-blue-400));
+  --syntax-builtin-text: light-dark(var(--colour-red-600), var(--colour-red-400));
+  --syntax-literal-text: light-dark(var(--colour-orange-500), var(--colour-orange-200));
+  --syntax-variant-text: light-dark(var(--colour-blue-600), var(--colour-blue-400));
+  --syntax-module-text: light-dark(var(--colour-grey-950), var(--colour-grey-100));
+  --syntax-error-text: light-dark(var(--colour-red-600), var(--colour-red-400));
+  --syntax-warning-text: light-dark(var(--colour-orange-500), var(--colour-orange-300));
+
+  --diagram-ink: light-dark(var(--colour-grey-900), var(--colour-grey-100));
+  --diagram-opacity-primary: 1;
+  --diagram-opacity-secondary: 0.32;
+  --diagram-opacity-highlight: 0.055;
+
+  --control-background: light-dark(var(--colour-grey-100), var(--colour-grey-900));
+  --control-text: light-dark(var(--colour-grey-950), var(--colour-grey-100));
+  --control-border: light-dark(var(--colour-grey-300), var(--colour-grey-700));
+  --control-outline: light-dark(var(--colour-blue-700), var(--colour-blue-100));
+}
+
+[data-mode*="cta"] {
+  --control-background: var(--colour-blue-700);
+  --control-border: transparent;
+  --control-text: white;
+}
+
+[data-mode*="subtle"] {
+  --surface-base-background: light-dark(white, var(--colour-grey-900));
+  --surface-base-text: light-dark(var(--colour-grey-100), var(--colour-grey-800));
+}
+
+[data-mode*="bold blue"] {
+  --surface-raised-background: var(--colour-blue-600);
+  --surface-raised-text: white;
+}
+
+[data-mode*="bold teal"] {
+  --surface-raised-background: var(--colour-teal-400);
+  --surface-raised-text: white;
+}
+
+[data-mode*="bold orange"] {
+  --surface-raised-background: var(--colour-orange-400);
+  --surface-raised-text: white;
+}
+
+[data-mode*="bold red"] {
+  --surface-raised-background: var(--colour-red-500);
+  --surface-raised-text: white;
+}

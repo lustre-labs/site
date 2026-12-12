@@ -5,6 +5,7 @@ import ernest
 import gleam/dict.{type Dict}
 import gleam/list
 import gleam/option.{None, Some}
+import gleam/result
 import gleam/string
 import jot.{
   type Container, type Inline, BlockQuote, BulletList, Code, Codeblock, Delete,
@@ -16,8 +17,12 @@ import jot.{
 import lustre/attribute.{type Attribute, attribute}
 import lustre/element.{type Element}
 import lustre/element/html
-import site/ui/actions
-import site/ui/figure
+import site/embed/actions
+import site/embed/diagram
+import site/embed/message_grid
+import site/embed/nice_quotes
+import site/embed/signature
+import tom
 
 // VIEW ------------------------------------------------------------------------
 
@@ -104,22 +109,42 @@ pub fn block(element: Container) -> Element(_) {
     BlockQuote(attributes:, items:) ->
       html.blockquote(to_attributes(attributes), list.map(items, block))
 
-    Div(class:, attributes:, items:) ->
+    Div(class:, attributes:, items:) -> {
+      let attributes = to_attributes(attributes)
+
       case class, items {
-        Some("figure"), [content, ..caption] ->
-          figure.view(
-            to_attributes(attributes),
-            block(content),
-            list.map(caption, block),
-          )
+        Some("embed"), [Codeblock(language: Some("toml"), content:, ..)] -> {
+          let assert Ok(toml) = tom.parse(content)
+          let assert Ok(kind) = tom.get_string(toml, ["kind"])
 
-        Some("actions"), [RawBlock(content:)] -> actions.from_raw_block(content)
+          let attributes =
+            tom.get_table(toml, ["attributes"])
+            |> result.map(
+              dict.fold(_, attributes, fn(acc, key, value) {
+                let assert Ok(value) = tom.as_string(value)
+                [attribute(key, value), ..acc]
+              }),
+            )
+            |> result.unwrap(attributes)
 
-        Some("actions"), [Codeblock(language: Some("=toml"), content:, ..)] ->
-          actions.from_raw_block(content)
+          let config =
+            tom.get_table(toml, ["config"])
+            |> result.unwrap(dict.new())
 
-        _, _ -> html.div(to_attributes(attributes), list.map(items, block))
+          case kind {
+            "diagram" -> diagram.from_embed(attributes, config)
+            "actions" -> actions.from_embed(attributes, config)
+            "message-grid" -> message_grid.from_embed(attributes, config)
+            "nice-quotes" -> nice_quotes.from_embed(attributes, config)
+            "signature" -> signature.view()
+
+            _ -> html.div(attributes, list.map(items, block))
+          }
+        }
+
+        _, _ -> html.div(attributes, list.map(items, block))
       }
+    }
   }
 }
 

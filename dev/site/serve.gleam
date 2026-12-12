@@ -9,6 +9,7 @@ import gleam/bool
 import gleam/bytes_tree
 import gleam/dict.{type Dict}
 import gleam/erlang/process.{type Name, type Pid, type Selector}
+import gleam/function
 import gleam/http/request.{type Request, Request}
 import gleam/http/response.{type Response}
 import gleam/io
@@ -17,6 +18,7 @@ import gleam/option.{type Option, None, Some}
 import gleam/otp/static_supervisor
 import gleam/otp/supervision.{type ChildSpecification}
 import gleam/result
+import gleam/string
 import group_registry.{type GroupRegistry, type Message}
 import lustre/element
 import lustre/element/html
@@ -24,7 +26,7 @@ import marceau
 import polly.{type Watcher}
 import simplifile
 import site/build
-import site/document.{type Document}
+import site/data/post.{type Post}
 import site/page
 import site/route.{type Route}
 
@@ -55,29 +57,33 @@ fn watch_assets(
   |> polly.interval(100)
   |> polly.add_dir("assets")
   |> polly.add_callback(fn(event) {
-    let assert "assets" <> path = event.path
     let registry = group_registry.get_registry(registry)
     let subscribers = group_registry.members(registry, "assets")
     use subscriber <- list.each(subscribers)
 
-    process.send(subscriber, path)
+    process.send(subscriber, event.path)
   })
   |> polly.supervised
 }
 
 fn watch_content(
   registry: Name(Message(String)),
-  content: Booklet(Dict(String, Document)),
+  content: Booklet(Dict(Route, Post)),
 ) -> ChildSpecification(Watcher) {
   polly.new()
   |> polly.interval(100)
   |> polly.add_dir("content")
   |> polly.add_callback(fn(event) {
     let assert "content/" <> path = filepath.strip_extension(event.path)
+    let assert Ok(route) = route.parse(path)
 
     booklet.update(content, case simplifile.read(event.path) {
-      Ok(source) -> dict.insert(_, path, document.parse(source))
-      Error(_) -> dict.delete(_, path)
+      Ok(source) ->
+        case post.parse(path, source) {
+          Ok(post) -> dict.insert(_, route, post)
+          Error(_) -> function.identity
+        }
+      Error(_) -> dict.delete(_, route)
     })
 
     let registry = group_registry.get_registry(registry)
@@ -130,7 +136,7 @@ fn reload_modified_modules() -> Result(Nil, String)
 
 fn serve_site(
   registry: Name(Message(String)),
-  content: Booklet(Dict(String, Document)),
+  content: Booklet(Dict(Route, Post)),
 ) -> ChildSpecification(SocketAddress) {
   let server = {
     use request <- ewe.new
@@ -152,7 +158,8 @@ fn serve_assets(
   request: Request(Connection),
   next: fn() -> Response(Body),
 ) -> Response(Body) {
-  let path = filepath.join("assets", request.path)
+  use <- bool.lazy_guard(!string.starts_with(request.path, "/assets/"), next)
+  let assert "/" <> path = request.path
 
   case simplifile.is_file(path) {
     Ok(False) | Error(_) -> next()
@@ -172,15 +179,13 @@ fn serve_assets(
 
 fn serve_pages(
   request: Request(Connection),
-  content: Booklet(Dict(String, Document)),
+  content: Booklet(Dict(Route, Post)),
   next: fn() -> Response(Body),
 ) -> Response(Body) {
   let request = Request(..request, path: filepath.strip_extension(request.path))
 
-  case route.from_path(request.path) {
+  case route.parse(request.path) {
     Ok(route) -> {
-      let meta = route.to_meta(route, booklet.get(content))
-      let content = route.to_content(route, booklet.get(content))
       let head = [
         html.script([], {
           "
@@ -239,8 +244,14 @@ fn serve_pages(
         }),
       ]
 
-      let html = page.to_html(meta, head, content)
-      let body = Bytes(bytes_tree.from_string(html))
+      let assert Ok(post) = booklet.get(content) |> dict.get(route)
+      let html = page.view(head, post)
+      let body =
+        Bytes({
+          html
+          |> element.to_document_string
+          |> bytes_tree.from_string
+        })
 
       response.new(200)
       |> response.set_body(body)
@@ -256,7 +267,7 @@ fn serve_pages(
 fn serve_sse(
   request: Request(Connection),
   registry: Name(Message(String)),
-  content: Booklet(Dict(String, Document)),
+  content: Booklet(Dict(Route, Post)),
   next: fn() -> Response(Body),
 ) -> Response(Body) {
   use <- bool.lazy_guard(request.path != "/.dev/sse", next)
@@ -264,7 +275,7 @@ fn serve_sse(
   let route =
     request.get_query(request)
     |> result.try(list.key_find(_, "path"))
-    |> result.try(route.from_path)
+    |> result.try(route.parse)
 
   use _, selector <-
     ewe.sse(
@@ -311,7 +322,7 @@ fn on_asset_change(
 fn on_source_change(
   registry: GroupRegistry(String),
   self: Pid,
-  content: Booklet(Dict(String, Document)),
+  content: Booklet(Dict(Route, Post)),
   route: Result(Route, Nil),
 ) -> Selector(Option(SseEvent)) {
   case route {
@@ -328,7 +339,7 @@ fn on_source_change(
 fn on_content_change(
   registry: GroupRegistry(String),
   self: Pid,
-  content: Booklet(Dict(String, Document)),
+  content: Booklet(Dict(Route, Post)),
   route: Result(Route, Nil),
 ) -> Selector(Option(SseEvent)) {
   case route {
@@ -336,23 +347,27 @@ fn on_content_change(
     Ok(route) -> {
       let subject = group_registry.join(registry, "content", self)
       use path <- process.select_map(process.new_selector(), subject)
-      let documents = booklet.get(content)
-      let meta = route.to_meta(route, documents)
-      use <- bool.guard(!list.contains(meta.content, path), None)
 
-      content_changed(route, documents)
+      case route.parse(path) {
+        Ok(r) if r == route -> content_changed(route, booklet.get(content))
+        Ok(_) | Error(_) -> None
+      }
     }
   }
 }
 
 fn content_changed(
   route: Route,
-  documents: Dict(String, Document),
+  documents: Dict(Route, Post),
 ) -> Option(SseEvent) {
-  route
-  |> route.to_content(documents)
-  |> element.to_string
-  |> ewe.event
-  |> ewe.event_name("content-change")
-  |> Some
+  case dict.get(documents, route) {
+    Ok(post) ->
+      page.view_content(post.title, post.content)
+      |> element.to_string
+      |> ewe.event
+      |> ewe.event_name("content-change")
+      |> Some
+
+    Error(_) -> None
+  }
 }

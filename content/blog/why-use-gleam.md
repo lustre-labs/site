@@ -1,8 +1,8 @@
 ---
 title = "Why use Gleam?"
 description = "A look at what makes Gleam such a joyful language for building modern Web applications."
-created = 2026-09-05
-author = ["hayleigh"]
+created = "2026-09-05"
+author = "hayleigh"
 ---
 
 For many folks, Lustre will be their first introduction to [Gleam](https://gleam.run).

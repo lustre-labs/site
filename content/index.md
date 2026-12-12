@@ -1,0 +1,226 @@
+---
+title = "Frontend is for you, too"
+description = "..."
+author = "hayleigh"
+
+created = "2026-12-01"
+published = true
+
+scripts = [
+  "/assets/js/inclusion.js", 
+  "/assets/js/copy-to-clipboard.js",
+]
+---
+
+::: embed
+``` toml
+kind = "actions"
+
+[attributes]
+class = "slim"
+
+[[config.actions]]
+kind = "link"
+href = "https://lustre.hexdocs.pm/guide/01-quickstart.html"
+label = "Quickstart guide"
+cta = true
+
+[[config.actions]]
+kind = "copy"
+label = "gleam add lustre"
+```
+:::
+
+If you've bounced off frontend in the last few years, who could blame you? There
+are classes, hooks, and signals. They said use Webpack, then Parcel, then Esbuild,
+Rollup, Rolldown, shake it all around. Is it npm or yarn or pnpm or bun? Should
+you format your code with Prettier or Biome or Oxfmt? Which state management
+library are we using this month?
+
+_Shouldn't this be simpler?_
+
+We built Lustre because we think it can be: a single library, written in a friendly
+programming language. It can render static HTML, create reusable Web Components,
+build single-page applications, and run real-time server components.
+
+::: embed
+``` toml
+kind = "nice-quotes"
+
+[config]
+quotes = [
+  "Lustre has rekindled my love for the Web.",
+  "Lustre is so good it’s worth using Gleam even if you don’t like it.",
+  "Lustre is my favourite thing to use for frontend now.",
+  "It's the first time I'm enjoying frontend.",
+  "Awesome work on Lustre, it feels really fun to use.",
+  "Lustre has been really refreshing to work with as a backend-leaning dev.",
+  "I feel like I'm recovering from living in a cave without sunlight for years.",
+  "Lustre is amazing, even to someone who mostly writes CLI code.",
+  "It feels so robust, it fits into my head, and the mental model is so easy to follow.",
+  "Lustre is so good it made me enjoy Web dev.",
+]
+```
+:::
+
+## Every project should feel familiar
+
+It doesn't matter what language or framework a HTTP server is written in, when
+the world wants to speak to your program it will send a HTTP request and get a
+HTTP response in return. You can always start to understand a project by looking
+at its request handlers and tracing what happens.
+
+Typical frontend applications don't work this way. Changes to program state are
+often scattered across event handlers, component logic, and external data stores.
+This makes it difficult to find out what can happen in an application and when:
+you have no choice but to start combing through each file just in case!
+
+In Lustre, everything starts with a message: when a user clicks the log in
+button it produces a `UserClickedLogin` message; when the server returns its
+response it produces a `ApiReturnedSession` message. Those messages all pass
+through an `update` function you define, much like a traditional request router.
+
+::: embed
+``` toml
+kind = "message-grid"
+
+[attributes]
+class = ""
+role = "img"
+title = "Examples of common messages"
+aria-label = """A list of example messages like 'ApiRateLimitExceeded',
+'BrowserResizedWindow', and 'UserPannedCanvas'."""
+
+[config]
+messages = [
+  "AnimationCompleted",
+  "ApiRateLimitExceed",
+  "ApiReturnedSession",
+  "BrowserChangedColorScheme",
+  "BrowserChangedUrl",
+  "BrowserResizedWindow",
+  "TabVisibilityChanged",
+  "UploadFailed",
+  "UserClickedLogin",
+  "UserPannedCanvas",
+  "UserSubmittedForm",
+  "WebsocketLostConnection",
+]
+```
+:::
+
+We name messages so it's immediately clear what triggered an event and what
+happened. It means when you jump into a new project (or revist an old one) you
+can quickly see what the application does and dig into the parts you need.
+
+## Fancy a cup of TEA?
+
+All Lustre applications follow the Model View Update architecture: a simple 
+program loop where events become messages, messages update your program state,
+and that state is rendered by your view. This approach was originally made
+popular by Elm where it's commonly known as The Elm Architecture, or TEA. Drink 
+up! 🫖
+
+How your model your state is up to you, giving you the flexibility to persist the
+state you need across navigations, embed pages within one another, or do away with
+the concept of "pages" entirely and come up with something new.
+
+
+::: embed
+``` toml
+kind = "diagram"
+
+[config]
+kind = "mvu"
+title = "Lustre's core update loop."
+description = """
+  A diagram illustrating the flow of messages through the model-view-update
+  architecture. Messages are passed into an update function, which results in a
+  new view. Events from the view are turned into messages and fed back into the
+  update loop.
+"""
+```
+:::
+
+When every app follows the architecture, you get to skip the lengthy discussions
+over which state management library to use and dive straight into building. Refactoring
+in Gleam is a breeze so its easy to refine your approach over time.
+
+We're in good company, too. This is the same architecture behind SwiftUI, 
+[bubbletea](https://github.com/charmbracelet/bubbletea), [iced](https://iced.rs),
+[Effect UI](https://ui.effect.website), and plenty more!
+
+
+## It's just functions
+
+Lustre is written in Gleam, a friendly statically typed functional programming
+language. There's no special templating language to learn or separate build step
+to run: it's just functions! That means you can use all the best bits of Gleam
+like its best-in-class language server, helpful type system, and powerful pattern
+matching right in your view functions.
+
+{.embed}
+```gleam
+fn view_task_list(
+  tasks: RemoteData(List(Task)),
+  selected: Option(TaskId),
+) -> Element(Message) {
+  case tasks {
+    NotFetched | Loading ->
+      html.span([attribute.class("text-muted animate-pulse")], [
+        html.text("Loading tasks..."),
+      ])
+
+    Failed(message) ->
+      html.span([attribute.class("text-red-500")], [
+        html.text("Failed to load tasks: " <> message),
+      ])
+
+    Ready([]) -> 
+      html.span([attribute.class("text-muted")], [
+        html.text("All done!"),
+      ])
+
+    Ready(tasks) ->
+      keyed.ul([attribute.class("space-y-2")], {
+        use task <- list.filter_map(tasks)
+        use <- bool.guard(task.is_archived, Error(Nil))
+        let key = id.to_string(task.id)
+        let html = view_task(task:, selected:, on_click: UserToggledTask)
+
+        Ok(#(key, html))
+      })
+  }
+}
+```
+
+This can feel a bit odd at first if you're used to working with templating languages
+like JSX or HEEx. Think about how much of your code is already functions: event
+handlers, api calls, business logic, and much more. It's not so bad right?
+
+## Isomorphi-fragilistic-expialidocious
+
+Lustre applications are “isomorphic”, meaning the same code can run on both the
+client and the server. Server components take this further, allowing you to run
+Lustre apps on the backend in real time; streaming events and patches between the
+client and your server.
+
+{.embed}
+```gleam
+let app = lustre.application(init:, update:, view:)
+
+// Start a single-page application
+lustre.start(app, "#app", todo as "args...")
+
+// Register a Web Component
+lustre.register(app, "my-component")
+
+// Start a supervised server component
+lustre.supervised(app, todo as "args...")
+```
+
+::: embed
+``` toml
+kind = "signature"
+```
+:::

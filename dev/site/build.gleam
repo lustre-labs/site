@@ -1,51 +1,67 @@
 // IMPORTS ---------------------------------------------------------------------
 
 import filepath
+import gleam/bool
 import gleam/dict.{type Dict}
 import gleam/io
 import gleam/list
-import gleam/result
+import lustre/element
 import simplifile.{type FileError}
-import site/document.{type Document}
+import site/data/post.{type Post}
+import site/meta/og_image
+import site/meta/rss
+import site/meta/sitemap
 import site/page
 import site/route.{type Route}
 
 // MAIN ------------------------------------------------------------------------
 
 pub fn main() -> Nil {
-  let documents = collect_content()
-  let routes =
-    documents
-    |> dict.keys
-    |> list.filter_map(route.from_path)
+  let posts = collect_content()
+  let routes = posts |> dict.keys
 
   let assert Ok(assets) = simplifile.get_files("assets")
   let assert Ok(_) = simplifile.delete_all(["dist"])
-  let assert Ok(_) = simplifile.create_directory_all("dist")
+  let assert Ok(_) = simplifile.create_directory("dist")
 
-  list.each(list.append(route.static_routes, routes), build_route(_, documents))
+  list.each(routes, build_route(_, posts))
   list.each(assets, copy_asset)
+
+  let assert Ok(_) =
+    rss.from_posts(posts)
+    |> simplifile.write(to: "dist/rss.xml")
+
+  let assert Ok(_) =
+    sitemap.from_posts(posts)
+    |> simplifile.write(to: "dist/sitemap.xml")
 
   io.println("Built site in dist/")
 }
 
 fn build_route(
   route: Route,
-  documents: Dict(String, Document),
+  posts: Dict(Route, Post),
 ) -> Result(Nil, FileError) {
-  let meta = route.to_meta(route, documents)
-  let content = route.to_content(route, documents)
-  let html = page.to_html(meta, [], content)
-  let path = filepath.join("dist", route.to_filename(route))
+  let assert Ok(post) = dict.get(posts, route)
+  use <- bool.guard(!post.published, Ok(Nil))
+  let html = page.view([], post)
+  let path = filepath.join("dist", route.filename(route))
 
   let assert Ok(_) =
-    simplifile.create_directory_all(filepath.directory_name(path))
-  let assert Ok(_) = simplifile.write(path, html)
+    path
+    |> filepath.directory_name
+    |> simplifile.create_directory_all
+
+  let assert Ok(_) =
+    simplifile.write(path <> ".html", element.to_document_string(html))
+
+  let assert Ok(_) = og_image.generate(path, post.title)
+
+  Ok(Nil)
 }
 
 fn copy_asset(asset: String) -> Result(Nil, FileError) {
-  let assert "assets/" <> name = asset
-  let path = filepath.join("dist", name)
+  let path = filepath.join("dist", asset)
 
   let assert Ok(_) =
     simplifile.create_directory_all(filepath.directory_name(path))
@@ -54,11 +70,13 @@ fn copy_asset(asset: String) -> Result(Nil, FileError) {
 
 // UTILS -----------------------------------------------------------------------
 
-pub fn collect_content() -> Dict(String, Document) {
+pub fn collect_content() -> Dict(Route, Post) {
   let assert Ok(files) = simplifile.get_files("content")
   use content, path <- list.fold(files, dict.new())
-  let assert Ok(document) = simplifile.read(path) |> result.map(document.parse)
   let assert "content/" <> name = filepath.strip_extension(path)
+  let assert Ok(route) = route.parse(name)
+  let assert Ok(input) = simplifile.read(path)
+  let assert Ok(post) = post.parse(path, input)
 
-  dict.insert(content, name, document)
+  dict.insert(content, route, post)
 }

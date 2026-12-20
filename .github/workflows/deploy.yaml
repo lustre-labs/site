@@ -31,7 +31,7 @@ jobs:
 
       - name: Generate static files
         run: |
-          gleam run -m site/build
+          gleam dev build
           ls -la dist
 
       - name: Setup Pages

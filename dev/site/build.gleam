@@ -23,6 +23,8 @@ pub fn main() -> Nil {
   let assert Ok(assets) = simplifile.get_files("assets")
   let assert Ok(_) = simplifile.delete_all(["dist"])
   let assert Ok(_) = simplifile.create_directory("dist")
+  let assert Ok(_) = simplifile.write("lustre.build\n", to: "dist/CNAME")
+  let assert Ok(_) = simplifile.write("", to: "dist/.nojekyll")
 
   list.each(routes, build_route(_, posts))
   list.each(assets, copy_asset)
@@ -76,7 +78,7 @@ pub fn collect_content() -> Dict(Route, Post) {
   let assert "content/" <> name = filepath.strip_extension(path)
   let assert Ok(route) = route.parse(name)
   let assert Ok(input) = simplifile.read(path)
-  let assert Ok(post) = post.parse(path, input)
+  let assert Ok(post) = post.parse(route, input)
 
   dict.insert(content, route, post)
 }

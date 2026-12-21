@@ -79,7 +79,7 @@ fn watch_content(
 
     booklet.update(content, case simplifile.read(event.path) {
       Ok(source) ->
-        case post.parse(path, source) {
+        case post.parse(route, source) {
           Ok(post) -> dict.insert(_, route, post)
           Error(_) -> function.identity
         }

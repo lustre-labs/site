@@ -77,8 +77,8 @@ This makes it difficult to find out what can happen in an application and when:
 you have no choice but to start combing through each file just in case!
 
 In Lustre, everything starts with a message: when a user clicks the log-in
-button, it produces a `UserClickedLogin` message; when the server returns its
-response, it produces an `ApiReturnedSession` message. Those messages all pass
+button it produces a `UserClickedLogin` message; when the server returns its
+response it produces an `ApiReturnedSession` message. Those messages all pass
 through an `update` function you define, much like a traditional request router.
 
 ::: embed

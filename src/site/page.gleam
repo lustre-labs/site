@@ -41,6 +41,7 @@ pub fn view(head: List(Element(_)), post: Post) -> Element(_) {
 
       html.link([
         attribute.rel("preload"),
+        attribute.crossorigin("anonymous"),
         attribute.as_("font"),
         attribute.href("/assets/font/AlloVariableFriendly.woff2"),
         attribute.type_("font/woff2"),

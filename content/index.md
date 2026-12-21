@@ -1,6 +1,7 @@
 ---
 title = "Frontend is for you, too"
-description = "..."
+description = "Lustre is a frontend library for Gleam: build static HTML, Web
+  Components, single-page apps, and real-time server components."
 author = "hayleigh"
 
 created = "2026-12-01"
@@ -65,8 +66,8 @@ quotes = [
 
 ## Every project should feel familiar
 
-It doesn't matter what language or framework a HTTP server is written in, when
-the world wants to speak to your program it will send a HTTP request and get a
+It doesn't matter what language or framework an HTTP server is written in: when
+the world wants to speak to your program, it sends an HTTP request and gets an
 HTTP response in return. You can always start to understand a project by looking
 at its request handlers and tracing what happens.
 
@@ -75,9 +76,9 @@ often scattered across event handlers, component logic, and external data stores
 This makes it difficult to find out what can happen in an application and when:
 you have no choice but to start combing through each file just in case!
 
-In Lustre, everything starts with a message: when a user clicks the log in
-button it produces a `UserClickedLogin` message; when the server returns its
-response it produces a `ApiReturnedSession` message. Those messages all pass
+In Lustre, everything starts with a message: when a user clicks the log-in
+button, it produces a `UserClickedLogin` message; when the server returns its
+response, it produces an `ApiReturnedSession` message. Those messages all pass
 through an `update` function you define, much like a traditional request router.
 
 ::: embed
@@ -94,7 +95,7 @@ aria-label = """A list of example messages like 'ApiRateLimitExceeded',
 [config]
 messages = [
   "AnimationCompleted",
-  "ApiRateLimitExceed",
+  "ApiRateLimitExceeded",
   "ApiReturnedSession",
   "BrowserChangedColorScheme",
   "BrowserChangedUrl",
@@ -110,8 +111,8 @@ messages = [
 :::
 
 We name messages so it's immediately clear what triggered an event and what
-happened. It means when you jump into a new project (or revist an old one) you
-can quickly see what the application does and dig into the parts you need.
+happened. It means that when you jump into a new project (or revisit an old one),
+you can quickly see what the application does and dig into the parts you need.
 
 ## Fancy a cup of TEA?
 
@@ -121,9 +122,9 @@ and that state is rendered by your view. This approach was originally made
 popular by Elm where it's commonly known as The Elm Architecture, or TEA. Drink 
 up! 🫖
 
-How your model your state is up to you, giving you the flexibility to persist the
-state you need across navigations, embed pages within one another, or do away with
-the concept of "pages" entirely and come up with something new.
+How you model your state is up to you. You have the flexibility to persist state
+across navigations, embed pages within one another, or do away with the concept
+of "pages" entirely and come up with something new.
 
 
 ::: embed
@@ -143,8 +144,8 @@ description = """
 :::
 
 When every app follows the architecture, you get to skip the lengthy discussions
-over which state management library to use and dive straight into building. Refactoring
-in Gleam is a breeze so its easy to refine your approach over time.
+over which state management library to use and dive straight into building.
+Refactoring in Gleam is a breeze, so it's easy to refine your approach over time.
 
 We're in good company, too. This is the same architecture behind SwiftUI, 
 [bubbletea](https://github.com/charmbracelet/bubbletea), [iced](https://iced.rs),
@@ -196,7 +197,7 @@ fn view_task_list(
 
 This can feel a bit odd at first if you're used to working with templating languages
 like JSX or HEEx. Think about how much of your code is already functions: event
-handlers, api calls, business logic, and much more. It's not so bad right?
+handlers, API calls, business logic, and much more. It's not so bad, right?
 
 ## Isomorphi-fragilistic-expialidocious
 

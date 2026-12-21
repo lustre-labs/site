@@ -1,4 +1,5 @@
 import child_process
+import filepath
 import gleam/bool
 import gleam/float
 import gleam/int
@@ -8,6 +9,7 @@ import lustre/attribute.{attribute}
 import lustre/element.{type Element}
 import lustre/element/svg
 import simplifile
+import site/route.{type Route}
 import site/ui/tokens
 import string_width
 
@@ -15,7 +17,8 @@ const width = 1200
 
 const height = 630
 
-pub fn generate(path: String, title: String) -> Result(Nil, Nil) {
+pub fn generate(route: Route, title: String) -> Result(Nil, Nil) {
+  let path = filepath.join("dist", route.filename(route))
   let viewbox = "0 0 " <> int.to_string(width) <> " " <> int.to_string(height)
   let image =
     svg.svg(
@@ -43,6 +46,7 @@ pub fn generate(path: String, title: String) -> Result(Nil, Nil) {
     )
 
   let assert Ok(_) = simplifile.write(path <> ".svg", element.to_string(image))
+
   let assert Ok(_) =
     child_process.exec("rsvg-convert", in: ".", with: [
       path <> ".svg",
@@ -62,6 +66,8 @@ pub fn generate(path: String, title: String) -> Result(Nil, Nil) {
       "4",
       "-u",
     ])
+
+  let assert Ok(_) = simplifile.delete_file(path <> ".svg")
 
   Ok(Nil)
 }

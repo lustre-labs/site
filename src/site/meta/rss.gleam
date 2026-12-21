@@ -20,10 +20,15 @@ pub fn from_posts(posts: Dict(Route, Post)) -> String {
       "Lustre Labs",
       "This blog is the source for updates and announcements about Lustre, new
       guides, and other content related to frontend development in Gleam.",
-      dict.fold(posts, [], fn(items, _, post) { [item(post), ..items] }),
+      dict.fold(posts, [], fn(items, route, post) {
+        case route, post.published {
+          route.Post(_), True -> [item(post), ..items]
+          _, _ -> items
+        }
+      }),
     )
 
-  xml <> element.to_readable_string(rss)
+  xml <> element.to_string(rss)
 }
 
 // ELEMENTS --------------------------------------------------------------------
@@ -57,20 +62,13 @@ fn rss(
 }
 
 fn item(post: Post) -> Element(_) {
+  let url = post.route |> route.path |> site.resolve
+
   element("item", [], [
-    element("guid", [], [
-      element.text(site.resolve(post.path)),
-    ]),
+    element("guid", [], [element.text(url)]),
     element("title", [], [element.text(post.title)]),
     element("description", [], [element.text(post.description)]),
-    element.advanced(
-      "",
-      "link",
-      [],
-      [element.text(site.resolve(post.path))],
-      False,
-      False,
-    ),
+    element.advanced("", "link", [], [element.text(url)], False, False),
     element("pubDate", [], [element.text(date.to_rfc822(post.created))]),
   ])
 }

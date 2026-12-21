@@ -1,9 +1,10 @@
 // IMPORTS ---------------------------------------------------------------------
 
+import gleam/bool
 import gleam/dict.{type Dict}
 import gleam/option.{type Option, None, Some}
 import gleam/time/calendar.{type Date}
-import lustre/element.{type Element, element}
+import lustre/element.{type Element}
 import site
 import site/data/date
 import site/data/post.{type Post}
@@ -13,37 +14,36 @@ import site/route.{type Route}
 
 const xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
 
+const namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
+
 // CONSTRUCTORS ----------------------------------------------------------------
 
 pub fn from_posts(posts: Dict(Route, Post)) -> String {
   let sitemap =
-    urlset(
-      dict.fold(posts, [], fn(urls, _, post) {
-        [url(site.resolve(post.path), post.updated), ..urls]
-      }),
-    )
+    sitemap_urlset({
+      use urls, route, post <- dict.fold(posts, [])
+      use <- bool.guard(!post.published, urls)
+      let url = route |> route.path |> site.resolve
 
-  xml <> element.to_readable_string(sitemap)
+      [sitemap_url(url, post.updated), ..urls]
+    })
+
+  xml <> element.to_string(sitemap)
 }
 
 // ELEMENTS --------------------------------------------------------------------
 
-fn urlset(children: List(Element(_))) -> Element(_) {
-  element.namespaced(
-    "http://www.sitemaps.org/schemas/sitemap/0.9",
-    "urlset",
-    [],
-    children,
-  )
+fn sitemap_urlset(children: List(Element(_))) -> Element(_) {
+  element.namespaced(namespace, "urlset", [], children)
 }
 
-fn url(loc: String, lastmod: Option(Date)) -> Element(_) {
-  element("url", [], [
-    element("loc", [], [element.text(loc)]),
+fn sitemap_url(loc: String, lastmod: Option(Date)) -> Element(_) {
+  element.namespaced(namespace, "url", [], [
+    element.namespaced(namespace, "loc", [], [element.text(loc)]),
     case lastmod {
       None -> element.none()
       Some(date) ->
-        element("lastmod", [], [
+        element.namespaced(namespace, "lastmod", [], [
           element.text(date.to_iso8601(date)),
         ])
     },

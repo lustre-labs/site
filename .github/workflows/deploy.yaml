@@ -29,6 +29,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
 
+      - name: Install Allo Variable font
+        run: |
+          sudo mkdir -p /usr/share/fonts/truetype/allo
+          sudo cp priv/AlloVariable.ttf /usr/share/fonts/truetype/allo/
+          sudo fc-cache -f
+          fc-match -f '%{file}\n' "Allo Variable" | grep -q 'AlloVariable.ttf'
+
       - name: Generate static files
         run: |
           gleam dev build

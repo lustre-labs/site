@@ -7,6 +7,7 @@ import gleam/io
 import gleam/list
 import lustre/element
 import simplifile.{type FileError}
+import site
 import site/data/post.{type Post}
 import site/meta/og_image
 import site/meta/rss
@@ -23,7 +24,7 @@ pub fn main() -> Nil {
   let assert Ok(assets) = simplifile.get_files("assets")
   let assert Ok(_) = simplifile.delete_all(["dist"])
   let assert Ok(_) = simplifile.create_directory("dist")
-  let assert Ok(_) = simplifile.write("lustre.build\n", to: "dist/CNAME")
+  let assert Ok(_) = simplifile.write(site.origin <> "\n", to: "dist/CNAME")
   let assert Ok(_) = simplifile.write("", to: "dist/.nojekyll")
 
   list.each(routes, build_route(_, posts))
@@ -57,7 +58,7 @@ fn build_route(
   let assert Ok(_) =
     simplifile.write(path <> ".html", element.to_document_string(html))
 
-  let assert Ok(_) = og_image.generate(path, post.title)
+  let assert Ok(_) = og_image.generate(route, post.title)
 
   Ok(Nil)
 }

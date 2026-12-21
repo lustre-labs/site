@@ -84,7 +84,36 @@ pub fn block(element: Container) -> Element(_) {
       ])
     }
 
-    RawBlock(content:) -> element.unsafe_raw_html("", "!--", [], content)
+    RawBlock(format: "embed", content:) -> {
+      let assert Ok(toml) = tom.parse(content)
+      let assert Ok(kind) = tom.get_string(toml, ["kind"])
+
+      let attributes =
+        tom.get_table(toml, ["attributes"])
+        |> result.map(
+          dict.fold(_, [], fn(acc, key, value) {
+            let assert Ok(value) = tom.as_string(value)
+            [attribute(key, value), ..acc]
+          }),
+        )
+        |> result.unwrap([])
+
+      let config =
+        tom.get_table(toml, ["config"])
+        |> result.unwrap(dict.new())
+
+      case kind {
+        "diagram" -> diagram.from_embed(attributes, config)
+        "actions" -> actions.from_embed(attributes, config)
+        "message-grid" -> message_grid.from_embed(attributes, config)
+        "nice-quotes" -> nice_quotes.from_embed(attributes, config)
+        "signature" -> signature.view()
+        _ -> element.none()
+      }
+    }
+
+    RawBlock(format: _, content:) ->
+      element.unsafe_raw_html("", "!--", [], content)
 
     BulletList(items:, ..) ->
       html.ul([], {
@@ -109,42 +138,8 @@ pub fn block(element: Container) -> Element(_) {
     BlockQuote(attributes:, items:) ->
       html.blockquote(to_attributes(attributes), list.map(items, block))
 
-    Div(class:, attributes:, items:) -> {
-      let attributes = to_attributes(attributes)
-
-      case class, items {
-        Some("embed"), [Codeblock(language: Some("toml"), content:, ..)] -> {
-          let assert Ok(toml) = tom.parse(content)
-          let assert Ok(kind) = tom.get_string(toml, ["kind"])
-
-          let attributes =
-            tom.get_table(toml, ["attributes"])
-            |> result.map(
-              dict.fold(_, attributes, fn(acc, key, value) {
-                let assert Ok(value) = tom.as_string(value)
-                [attribute(key, value), ..acc]
-              }),
-            )
-            |> result.unwrap(attributes)
-
-          let config =
-            tom.get_table(toml, ["config"])
-            |> result.unwrap(dict.new())
-
-          case kind {
-            "diagram" -> diagram.from_embed(attributes, config)
-            "actions" -> actions.from_embed(attributes, config)
-            "message-grid" -> message_grid.from_embed(attributes, config)
-            "nice-quotes" -> nice_quotes.from_embed(attributes, config)
-            "signature" -> signature.view()
-
-            _ -> html.div(attributes, list.map(items, block))
-          }
-        }
-
-        _, _ -> html.div(attributes, list.map(items, block))
-      }
-    }
+    Div(class: _, attributes:, items:) ->
+      html.div(to_attributes(attributes), list.map(items, block))
   }
 }
 

@@ -1,7 +1,8 @@
 ---
 title = "Frontend is for you, too"
-description = "Lustre is a frontend library for Gleam: build static HTML, Web
-  Components, single-page apps, and real-time server components."
+description = """
+  Lustre is a frontend library for Gleam: build static HTML, Web Components,
+  single-page apps, and real-time server components."""
 author = "hayleigh"
 
 created = "2026-12-01"
@@ -13,8 +14,7 @@ scripts = [
 ]
 ---
 
-::: embed
-``` toml
+``` =embed
 kind = "actions"
 
 [attributes]
@@ -30,7 +30,6 @@ cta = true
 kind = "copy"
 label = "gleam add lustre"
 ```
-:::
 
 If you've bounced off frontend in the last few years, who could blame you? There
 are classes, hooks, and signals. They said use Webpack, then Parcel, then Esbuild,
@@ -44,8 +43,7 @@ We built Lustre because we think it can be: a single library, written in a frien
 programming language. It can render static HTML, create reusable Web Components,
 build single-page applications, and run real-time server components.
 
-::: embed
-``` toml
+``` =embed
 kind = "nice-quotes"
 
 [config]
@@ -62,7 +60,6 @@ quotes = [
   "Lustre is so good it made me enjoy Web dev.",
 ]
 ```
-:::
 
 ## Every project should feel familiar
 
@@ -81,8 +78,7 @@ button it produces a `UserClickedLogin` message; when the server returns its
 response it produces an `ApiReturnedSession` message. Those messages all pass
 through an `update` function you define, much like a traditional request router.
 
-::: embed
-``` toml
+``` =embed
 kind = "message-grid"
 
 [attributes]
@@ -108,7 +104,6 @@ messages = [
   "WebsocketLostConnection",
 ]
 ```
-:::
 
 We name messages so it's immediately clear what triggered an event and what
 happened. It means that when you jump into a new project (or revisit an old one),
@@ -127,8 +122,7 @@ across navigations, embed pages within one another, or do away with the concept
 of "pages" entirely and come up with something new.
 
 
-::: embed
-``` toml
+``` =embed
 kind = "diagram"
 
 [config]
@@ -141,7 +135,6 @@ description = """
   update loop.
 """
 ```
-:::
 
 When every app follows the architecture, you get to skip the lengthy discussions
 over which state management library to use and dive straight into building.
@@ -220,8 +213,6 @@ lustre.register(app, "my-component")
 lustre.supervised(app, todo as "args...")
 ```
 
-::: embed
-``` toml
+``` =embed
 kind = "signature"
 ```
-:::

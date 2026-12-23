@@ -67,6 +67,16 @@
       font: inherit;
       cursor: pointer;
       border-radius: calc(0.5 * var(--size-radius));
+      text-decoration-line: underline;
+      text-decoration-style: dotted;
+      text-decoration-thickness: 0.045em;
+      text-underline-offset: 0.12em;
+      text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+
+      &:hover {
+        color: light-dark(var(--colour-blue-600), var(--colour-blue-300));
+        text-decoration-color: currentColor;
+      }
 
       &:focus-visible {
         outline: 3px solid currentColor;
@@ -136,8 +146,8 @@
   /* VoiceOver removes list semantics from lists that have `list-style: none`.
   If a list has the `role="list"` attribute, then it must be because we want to
   remove the default list styling while still preserving its semantics. */
-  ul[role="list"],
-  ol[role="list"] {
+  :where(ul[role="list"]),
+  :where(ol[role="list"]) {
     list-style: none;
     padding-inline-start: 0;
   }
@@ -204,9 +214,11 @@
       }
     }
 
-    h2 {
+    .brand {
+      font-family: var(--font-display);
       font-size: var(--content-body-font-size);
-      margin: 0;
+      font-weight: 600;
+      line-height: 1;
     }
   }
 
@@ -243,20 +255,70 @@
   }
 
   footer {
-    background: var(--surface-base-background);
     color: var(--surface-base-text);
-    height: min-content;
     max-width: var(--content-figure-width);
     margin-inline: auto;
+    padding-inline: var(--content-container-padding);
 
-    svg {
-      color: var(--surface-base-text);
-      height: 100%;
+    .inner {
+      display: flex;
+      flex-direction: column;
+      gap: calc(4 * var(--size-gap));
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(3 * var(--size-gap)) calc(6 * var(--size-gap));
+      font-size: 0.8125rem;
+      color: var(--content-muted-text);
+    }
+
+    .byline {
+      line-height: 1;
+      font-weight: 600;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(2 * var(--size-gap)) calc(5 * var(--size-gap));
+
+      a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+          color: var(--surface-base-text);
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .slogan {
+      width: 100%;
+      overflow-y: clip;
+
+      img {
+        width: 100%;
+        transform: translateY(35%);
+      }
     }
   }
 }
 
 @layer components {
+  .lede {
+    font-family: var(--font-sans);
+    font-size: clamp(1.125rem, 2.2vw, 1.375rem);
+    font-weight: 350;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
   div.snippet {
     code {
       font-size: 0.9em;
@@ -358,13 +420,43 @@
     }
   }
 
+  .sponsors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+    gap: calc(4 * var(--size-gap));
+
+    .sponsor {
+      width: 100%;
+      max-width: 68px;
+
+      a {
+        display: block;
+        border-radius: 50%;
+        text-decoration: none;
+      }
+
+      .sponsor-avatar {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: var(--surface-raised-radius);
+      }
+    }
+  }
+
   .quotes {
-    margin-block-start: calc(3 * var(--content-container-gap));
+    margin-block: calc(3 * var(--content-container-gap));
     display: flex;
     flex-direction: row;
     justify-content: space-around;
     gap: calc(4 * var(--size-gap));
     flex-wrap: wrap;
+    overflow-x: clip;
+
+    > li {
+      transform: translate(var(--quote-x, 0px), var(--quote-y, 0px));
+    }
 
     .quote {
       display: inline;
@@ -391,6 +483,16 @@
       &::after {
         content: close-quote;
       }
+    }
+  }
+
+  .eyebrow + .quotes {
+    margin-block-start: calc(2 * var(--size-gap));
+  }
+
+  @media (max-width: 560px) {
+    .quotes > li {
+      transform: none;
     }
   }
 
@@ -449,11 +551,11 @@
   }
 
   .signature {
-    width: var(--content-container-width);
     text-align: right;
 
     & > img {
       width: clamp(80px, 20vw, 120px);
+      height: auto;
       display: inline-block;
     }
   }

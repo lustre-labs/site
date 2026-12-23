@@ -6,6 +6,7 @@ const emojis = [
   { emoji: "👩‍❤️‍💋‍👩", label: "two women kissing" },
   { emoji: "👨‍❤️‍👨", label: "two men in love" },
   { emoji: "🇮🇹", label: "Italian flag" },
+  { emoji: "🌈", label: "rainbow" },
 ];
 const colours = [
   "light-dark(var(--colour-blue-600), var(--colour-blue-400))",
@@ -72,6 +73,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // The visible label "you" stays contained in the accessible name, and the
   // suffix explains what the button does for AT users tabbing to it.
   word.setAttribute("aria-label", `${match[0]}, celebrate with pride`);
+  word.title = "Click to celebrate with pride";
   word.style.cursor = "pointer";
   word.style.display = "inline-block";
   rest.replaceWith(word);

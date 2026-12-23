@@ -38,7 +38,7 @@ jobs:
 
       - name: Generate static files
         env:
-          GITHUB_SPONSOR_TOKEN: ${{ secrets.GITHUB_SPONSOR_TOKEN }}
+          GH_SPONSOR_TOKEN: ${{ secrets.GH_SPONSOR_TOKEN }}
         run: |
           gleam dev build
           ls -la dist

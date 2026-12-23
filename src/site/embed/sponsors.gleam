@@ -20,7 +20,7 @@ import tom.{type Toml}
 
 // CONSTANTS -------------------------------------------------------------------
 
-const token_env = "GITHUB_SPONSOR_TOKEN"
+const token_env = "GH_SPONSOR_TOKEN"
 
 const graphql_endpoint = "https://api.github.com/graphql"
 

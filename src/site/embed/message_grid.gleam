@@ -15,7 +15,7 @@ pub fn view(
   attributes: List(Attribute(_)),
   children: List(Element(_)),
 ) -> Element(_) {
-  html.div([attribute.class("messages"), ..attributes], children)
+  html.div([attribute.class("messages embed"), ..attributes], children)
 }
 
 ///

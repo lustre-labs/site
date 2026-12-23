@@ -11,7 +11,7 @@
   --content-container-width: round(clamp(450px, 90vw, 600px), var(--size-gap));
   --content-container-padding: round(2vw, var(--size-gap));
   --content-container-gap: round(up, clamp(1lh, 5vw, 2lh), var(--size-gap));
-  --content-figure-width: min(calc(1.2 * var(--content-container-width)), 95vw);
+  --content-figure-width: max(calc(1.2 * var(--content-container-width)), var(--content-container-width));
   --content-full-width: 1280px;
   --content-muted-text: light-dark(var(--colour-grey-600), var(--colour-grey-400));
 

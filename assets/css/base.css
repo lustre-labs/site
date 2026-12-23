@@ -50,7 +50,8 @@
   h4,
   h5,
   h6 {
-    margin-block-start: calc(3 * var(--content-container-gap));
+    margin-block-start: var(--content-container-gap);
+    margin-block-end: calc(-0.4 * var(--content-container-gap));
   }
 
   h1 {

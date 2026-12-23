@@ -36,19 +36,17 @@ pub fn view_quote(content: String, index: Int) -> Element(_) {
     False -> html.text(content)
   }
 
-  let translate =
-    "translate("
-    <> int.to_string(int.random(16) - 8)
-    <> "px, "
-    <> int.to_string(int.random(8) - 4)
-    <> "px)"
+  let offset = [
+    #("--quote-x", int.to_string(int.random(16) - 8) <> "px"),
+    #("--quote-y", int.to_string(int.random(8) - 4) <> "px"),
+  ]
 
   let side = case int.random(2) {
     0 -> "left"
     _ -> "right"
   }
 
-  html.li([attribute.style("transform", translate)], [
+  html.li([attribute.styles(offset)], [
     html.blockquote([mode, attribute.class("quote " <> side)], [quote]),
   ])
 }

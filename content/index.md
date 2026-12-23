@@ -60,7 +60,7 @@ quotes = [
 ]
 ```
 
-We built Lustre because we think it can simpler: a single library written in Gleam,
+We built Lustre because we think it can be simpler: a single library written in Gleam,
 with an easy to understand mental model that covers everything from static HTML
 to real-time server components.
 

@@ -155,10 +155,10 @@ fn view_wordmark() -> Element(a) {
 
 fn view_gradient() -> Element(_) {
   let colour_stops = [
-    #(0.0, tokens.blue600),
-    #(0.38, tokens.teal400),
-    #(0.72, tokens.orange400),
-    #(1.0, tokens.red500),
+    #(0.0, tokens.teal400),
+    #(0.3, tokens.blue600),
+    #(0.7, tokens.red500),
+    #(1.0, tokens.orange400),
   ]
 
   svg.defs([], [

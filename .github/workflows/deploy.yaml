@@ -37,6 +37,8 @@ jobs:
           fc-match -f '%{file}\n' "Allo Variable" | grep -q 'AlloVariable.ttf'
 
       - name: Generate static files
+        env:
+          GITHUB_SPONSOR_TOKEN: ${{ secrets.GITHUB_SPONSOR_TOKEN }}
         run: |
           gleam dev build
           ls -la dist

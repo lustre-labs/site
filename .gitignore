@@ -9,3 +9,8 @@ erl_crash.dump
 
 # macOS metadata
 .DS_Store
+
+# Local environment secrets
+.env
+.env.*
+.envrc

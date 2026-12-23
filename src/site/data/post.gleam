@@ -4,6 +4,7 @@ import frontmatter
 import gleam/dynamic/decode
 import gleam/list
 import gleam/option.{type Option, None, Some}
+import gleam/regexp
 import gleam/result
 import gleam/string
 import gleam/time/calendar.{type Date}
@@ -48,6 +49,8 @@ pub fn parse(route: Route, input: String) -> Result(Post, Nil) {
 }
 
 fn post_decoder(route: Route, content: jot.Document) -> decode.Decoder(Post) {
+  let assert Ok(re) = regexp.from_string("\n +")
+
   use title <- decode.field("title", decode.string)
   use description <- decode.field("description", decode.string)
   use published <- decode.optional_field("published", False, decode.bool)
@@ -65,7 +68,7 @@ fn post_decoder(route: Route, content: jot.Document) -> decode.Decoder(Post) {
   decode.success(Post(
     route:,
     title:,
-    description:,
+    description: regexp.replace(re, in: description, with: " "),
     created:,
     updated:,
     published:,
@@ -87,6 +90,12 @@ pub fn meta(post: Post) -> Element(_) {
     _ -> False
   }
 
+  let image =
+    post.route
+    |> route.filename
+    |> string.append(".png")
+    |> site.resolve
+
   let properties = [
     #("og:type", case is_post {
       True -> "article"
@@ -96,15 +105,16 @@ pub fn meta(post: Post) -> Element(_) {
     #("og:url", url),
     #("og:title", post.title),
     #("og:description", post.description),
-    #("og:image", {
-      post.route
-      |> route.filename
-      |> string.append(".png")
-      |> site.resolve
-    }),
+    #("og:image", image),
     #("og:image:alt", post.title),
     #("og:image:width", "1200"),
     #("og:image:height", "630"),
+
+    #("twitter:card", "summary_large_image"),
+    #("twitter:title", post.title),
+    #("twitter:description", post.description),
+    #("twitter:image", image),
+    #("twitter:image:alt", post.title),
     ..case post.route {
       route.Post(_) -> [
         #("article:published_time", date.to_iso8601(post.created)),

@@ -43,7 +43,7 @@ fn view_action(action: Action) -> Element(_) {
         ],
         [
           html.text(label),
-          icon.external_link([]),
+          icon.external_link([attribute.aria_hidden(True)]),
         ],
       )
 

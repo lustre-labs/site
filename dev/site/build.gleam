@@ -9,6 +9,7 @@ import lustre/element
 import simplifile.{type FileError}
 import site
 import site/data/post.{type Post}
+import site/meta/favicon
 import site/meta/og_image
 import site/meta/rss
 import site/meta/sitemap
@@ -26,6 +27,7 @@ pub fn main() -> Nil {
   let assert Ok(_) = simplifile.create_directory("dist")
   let assert Ok(_) = simplifile.write(site.origin <> "\n", to: "dist/CNAME")
   let assert Ok(_) = simplifile.write("", to: "dist/.nojekyll")
+  let assert Ok(_) = favicon.generate()
 
   list.each(routes, build_route(_, posts))
   list.each(assets, copy_asset)

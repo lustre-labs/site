@@ -31,17 +31,16 @@ kind = "copy"
 label = "gleam add lustre"
 ```
 
+{.lede}
+Lustre is a frontend library for Gleam: build static HTML, Web Components,
+single-page apps, and real-time server components.
+
 If you've bounced off frontend in the last few years, who could blame you? There
 are classes, hooks, and signals. They said use Webpack, then Parcel, then Esbuild,
 Rollup, Rolldown, shake it all around. Is it npm or yarn or pnpm or bun? Should
 you format your code with Prettier or Biome or Oxfmt? Which state management
-library are we using this month?
+library are we using this month...
 
-_Shouldn't this be simpler?_
-
-We built Lustre because we think it can be: a single library, written in a friendly
-programming language. It can render static HTML, create reusable Web Components,
-build single-page applications, and run real-time server components.
 
 ``` =embed
 kind = "nice-quotes"
@@ -61,17 +60,16 @@ quotes = [
 ]
 ```
 
+We built Lustre because we think it can simpler: a single library written in Gleam,
+with an easy to understand mental model that covers everything from static HTML
+to real-time server components.
+
 ## Every project should feel familiar
 
 It doesn't matter what language or framework an HTTP server is written in: when
 the world wants to speak to your program, it sends an HTTP request and gets an
 HTTP response in return. You can always start to understand a project by looking
 at its request handlers and tracing what happens.
-
-Typical frontend applications don't work this way. Changes to program state are
-often scattered across event handlers, component logic, and external data stores.
-This makes it difficult to find out what can happen in an application and when:
-you have no choice but to start combing through each file just in case!
 
 In Lustre, everything starts with a message: when a user clicks the log-in
 button it produces a `UserClickedLogin` message; when the server returns its
@@ -85,8 +83,10 @@ kind = "message-grid"
 class = ""
 role = "img"
 title = "Examples of common messages"
-aria-label = """A list of example messages like 'ApiRateLimitExceeded',
-'BrowserResizedWindow', and 'UserPannedCanvas'."""
+aria-label = """
+  A list of example messages like 'ApiRateLimitExceeded', 'BrowserResizedWindow',
+  and 'UserPannedCanvas'.
+"""
 
 [config]
 messages = [
@@ -116,11 +116,6 @@ program loop where events become messages, messages update your program state,
 and that state is rendered by your view. This approach was originally made
 popular by Elm where it's commonly known as The Elm Architecture, or TEA. Drink 
 up! 🫖
-
-How you model your state is up to you. You have the flexibility to persist state
-across navigations, embed pages within one another, or do away with the concept
-of "pages" entirely and come up with something new.
-
 
 ``` =embed
 kind = "diagram"
@@ -211,6 +206,22 @@ lustre.register(app, "my-component")
 
 // Start a supervised server component
 lustre.supervised(app, todo as "args...")
+```
+
+Because the same application and be started in multiple ways, you can choose the
+approach that best fits your needs even as those needs evolve. You can start
+with a Web Component embedded in an existing application, and later transition to
+a full single-page application when you're ready to go all in.
+
+## Join a passionate community
+
+The best way to get involved is to make something! The more apps and libraries
+that are built, the merrier. If you're using Lustre at work, even for something
+internal, please consider becoming one of our generous supporters through
+[GitHub Sponsors](https://github.com/sponsors/hayleigh-dot-dev).
+
+``` =embed
+kind = "sponsors"
 ```
 
 ``` =embed

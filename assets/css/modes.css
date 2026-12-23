@@ -1,6 +1,5 @@
 :root,
 [data-mode*="default"] {
-  /* Surface tokens are for  */
   --surface-base-background: light-dark(white, var(--colour-grey-900));
   --surface-base-text: light-dark(var(--colour-grey-900), var(--colour-grey-050));
   --surface-raised-background: light-dark(var(--colour-grey-050), var(--colour-grey-950));
@@ -14,6 +13,7 @@
   --content-container-gap: round(up, clamp(1lh, 5vw, 2lh), var(--size-gap));
   --content-figure-width: min(calc(1.2 * var(--content-container-width)), 95vw);
   --content-full-width: 1280px;
+  --content-muted-text: light-dark(var(--colour-grey-600), var(--colour-grey-400));
 
   --content-body-font: var(--font-sans);
   --content-body-line-height: 1.45;

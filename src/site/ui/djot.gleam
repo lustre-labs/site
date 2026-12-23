@@ -22,6 +22,7 @@ import site/embed/diagram
 import site/embed/message_grid
 import site/embed/nice_quotes
 import site/embed/signature
+import site/embed/sponsors
 import tom
 
 // VIEW ------------------------------------------------------------------------
@@ -108,6 +109,7 @@ pub fn block(element: Container) -> Element(_) {
         "message-grid" -> message_grid.from_embed(attributes, config)
         "nice-quotes" -> nice_quotes.from_embed(attributes, config)
         "signature" -> signature.view()
+        "sponsors" -> sponsors.from_embed(attributes, config)
         _ -> element.none()
       }
     }

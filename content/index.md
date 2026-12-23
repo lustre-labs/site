@@ -224,6 +224,5 @@ internal, please consider becoming one of our generous supporters through
 kind = "sponsors"
 ```
 
-``` =embed
-kind = "signature"
-```
+Lustre is an open-source project without a dedicated funding source, so its
+development is made possible thanks to our GitHub sponsors. Thank you!

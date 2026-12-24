@@ -16,10 +16,12 @@ const colours = [
 ];
 
 const angleTolerance = Math.PI / 3;
+const narrowBreakpoint = 640;
+const wideBreakpoint = 1280;
 
 let lastEmoji = null;
 let lastColour = null;
-let lastAngle = 0;
+let lastAngle = null;
 
 document.addEventListener("DOMContentLoaded", () => {
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -119,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const angle = pickAngle();
-    const speed = 150 + Math.random() * 350;
+    const speed = 150 + Math.random() * 250;
     const dx = Math.cos(angle) * speed;
     const dy = Math.sin(angle) * speed;
     const spin = (Math.random() - 0.5) * 720;
@@ -154,11 +156,23 @@ const pickColour = () => {
   return colours[(lastColour = index)];
 };
 
-const pickAngle = () => {
-  let angle = Math.random() * Math.PI * 2;
+const angleDifference = (a, b) => {
+  const difference = Math.abs(a - b) % (Math.PI * 2);
+  return Math.min(difference, Math.PI * 2 - difference);
+};
 
-  while (Math.abs(angle - lastAngle) < angleTolerance) {
-    angle = Math.random() * Math.PI * 2;
+const pickAngle = () => {
+  // On narrower displays we don't want the full 360 degrees spread for the angle
+  // because the emoji can easily fly off the screen to the left. At the narrow
+  // breakpoint only a 180 degree cone is used, as the display widens that scales
+  // up to eventually the full 360.
+  const scale = Math.min(Math.max((window.innerWidth - narrowBreakpoint) / (wideBreakpoint - narrowBreakpoint), 0), 1);
+  const spread = Math.PI + (Math.PI * 2 - Math.PI) * scale;
+
+  let angle = (Math.random() - 0.5) * spread;
+
+  while (lastAngle !== null && angleDifference(angle, lastAngle) < angleTolerance) {
+    angle = (Math.random() - 0.5) * spread;
   }
 
   return (lastAngle = angle);

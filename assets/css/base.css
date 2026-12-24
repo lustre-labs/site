@@ -456,12 +456,14 @@
     overflow-x: clip;
 
     > li {
+      max-width: 100%;
       transform: translate(var(--quote-x, 0px), var(--quote-y, 0px));
     }
 
     .quote {
-      display: inline;
+      display: inline-block;
       width: max-content;
+      max-width: 100%;
       font-size: 0.8em;
       background: var(--surface-raised-background);
       border-radius: var(--surface-raised-radius);
@@ -491,9 +493,15 @@
     margin-block-start: calc(2 * var(--size-gap));
   }
 
-  @media (max-width: 560px) {
-    .quotes > li {
-      transform: none;
+  @media (max-width: 640px) {
+    .quotes {
+      flex-direction: column;
+      align-items: center;
+
+      > li {
+        max-width: 100%;
+        transform: none;
+      }
     }
   }
 

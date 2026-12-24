@@ -317,7 +317,6 @@
     font-size: clamp(1.125rem, 2.2vw, 1.375rem);
     font-weight: 350;
     line-height: 1.5;
-    text-wrap: pretty;
   }
 
   div.snippet {

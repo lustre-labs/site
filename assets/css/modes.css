@@ -66,7 +66,7 @@
 }
 
 [data-mode*="bold blue"] {
-  --surface-raised-background: var(--colour-blue-600);
+  --surface-raised-background: light-dark(var(--colour-blue-600), var(--colour-blue-500));
   --surface-raised-text: white;
 }
 

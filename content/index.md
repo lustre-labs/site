@@ -32,8 +32,8 @@ label = "gleam add lustre"
 ```
 
 {.lede}
-Lustre is a frontend library for Gleam: build static HTML, Web Components,
-single-page apps, and real-time server components.
+Lustre is a frontend library for [Gleam](https://gleam.run): build static HTML,
+Web Components, single-page apps, and real-time server components.
 
 If you've bounced off frontend in the last few years, who could blame you? There
 are classes, hooks, and signals. They said use Webpack, then Parcel, then Esbuild,
@@ -135,18 +135,19 @@ When every app follows the architecture, you get to skip the lengthy discussions
 over which state management library to use and dive straight into building.
 Refactoring in Gleam is a breeze, so it's easy to refine your approach over time.
 
-We're in good company, too. This is the same architecture behind SwiftUI, 
+We're in good company, too. This is the same architecture behind
+[SwiftUI](https://developer.apple.com/documentation/swiftui),
 [bubbletea](https://github.com/charmbracelet/bubbletea), [iced](https://iced.rs),
 [Effect UI](https://ui.effect.website), and plenty more!
 
 
 ## It's just functions
 
-Lustre is written in Gleam, a friendly statically typed functional programming
-language. There's no special templating language to learn or separate build step
-to run: it's just functions! That means you can use all the best bits of Gleam
-like its best-in-class language server, helpful type system, and powerful pattern
-matching right in your view functions.
+Lustre is written in [Gleam](https://gleam.run), a friendly statically typed
+functional programming language. There's no special templating language to learn
+or separate build step to run: it's just functions! That means you can use all
+the best bits of Gleam like its best-in-class language server, helpful type system,
+and powerful pattern matching right in your view functions.
 
 {.embed}
 ```gleam

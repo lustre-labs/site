@@ -1,50 +1,72 @@
-// IMPORTS ---------------------------------------------------------------------
-
-import gleam/dict.{type Dict}
+import lustre
 import lustre/attribute.{type Attribute, attribute}
+import lustre/component
+import lustre/effect.{type Effect}
 import lustre/element.{type Element}
 import lustre/element/html
 import lustre/element/svg
-import tom.{type Toml}
 
-//
+const tag = "site-mvu"
 
-pub fn from_embed(
-  attributes: List(Attribute(_)),
-  config: Dict(String, Toml),
-) -> Element(a) {
-  let assert Ok(kind) = tom.get_string(config, ["kind"])
-  let assert Ok(title) = tom.get_string(config, ["title"])
-  let assert Ok(description) = tom.get_string(config, ["description"])
+pub fn register() -> Nil {
+  let assert Ok(_) = lustre.register(component(), tag)
+  Nil
+}
 
-  case kind {
-    "mvu" -> mvu(title, description, attributes)
-    _ -> panic as { "Unknown diagram kind: " <> kind }
+pub fn prerender(attributes: List(Attribute(Msg))) -> Element(Msg) {
+  component.prerender(component(), tag, attributes, [])
+}
+
+fn component() -> lustre.App(Nil, Model, Msg) {
+  lustre.component(init:, update:, view:, options: [
+    component.on_attribute_change("diagram-title", fn(value) {
+      Ok(ParentChangedTitle(value))
+    }),
+    component.on_attribute_change("description", fn(value) {
+      Ok(ParentChangedDescription(value))
+    }),
+  ])
+}
+
+type Model {
+  Model(title: String, description: String)
+}
+
+pub opaque type Msg {
+  ParentChangedTitle(String)
+  ParentChangedDescription(String)
+}
+
+fn init(_: Nil) -> #(Model, Effect(Msg)) {
+  #(Model("", ""), effect.none())
+}
+
+fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
+  let model = case msg {
+    ParentChangedTitle(title) -> Model(..model, title:)
+    ParentChangedDescription(description) -> Model(..model, description:)
   }
+
+  #(model, effect.none())
 }
 
 // VIEW ------------------------------------------------------------------------
 
-pub fn mvu(
-  title: String,
-  description: String,
-  attributes: List(Attribute(_)),
-) -> Element(_) {
-  let prefix = "mvu"
+fn view(model: Model) -> Element(Msg) {
+  let Model(title:, description:) = model
 
   html.svg(
     [
       attribute("viewBox", "0 0 500 300"),
       attribute("role", "img"),
-      attribute("aria-labelledby", prefix <> "-title"),
-      attribute("aria-describedby", prefix <> "-desc"),
+      attribute("aria-labelledby", "title"),
+      attribute("aria-describedby", "desc"),
       attribute("fill", "none"),
-      attribute.class("diagram embed"),
-      ..attributes
+      attribute.class("diagram"),
     ],
     [
-      svg.title([attribute("id", prefix <> "-title")], [html.text(title)]),
-      svg.desc([attribute("id", prefix <> "-desc")], [html.text(description)]),
+      svg.title([attribute("id", "title")], [html.text(title)]),
+      svg.desc([attribute("id", "desc")], [html.text(description)]),
 
       svg.rect([
         attribute("x", "382"),

@@ -4,6 +4,7 @@ version = "1.0.0"
 [dependencies]
 booklet = ">= 1.1.0 and < 2.0.0"
 child_process = ">= 2.1.2 and < 3.0.0"
+components = { path = "./components" }
 contour = ">= 1.2.1 and < 2.0.0"
 envoy = ">= 1.2.0 and < 2.0.0"
 ernest = ">= 1.0.0 and < 2.0.0"

@@ -1,25 +1,23 @@
 // IMPORTS ---------------------------------------------------------------------
 
 import booklet.{type Booklet}
-import child_process.{Output}
-import child_process/stdio
 import ewe.{type Body, type Connection, type SocketAddress, type SseEvent, Bytes}
 import filepath
 import gleam/bool
 import gleam/bytes_tree
 import gleam/dict.{type Dict}
-import gleam/erlang/process.{type Name, type Pid, type Selector}
+import gleam/erlang/process.{type Name}
 import gleam/function
 import gleam/http/request.{type Request, Request}
 import gleam/http/response.{type Response}
 import gleam/io
+import gleam/json
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/otp/static_supervisor
 import gleam/otp/supervision.{type ChildSpecification}
 import gleam/result
-import gleam/string
-import group_registry.{type GroupRegistry, type Message}
+import group_registry.{type Message}
 import lustre/element
 import lustre/element/html
 import marceau
@@ -33,6 +31,7 @@ import site/route.{type Route}
 // MAIN ------------------------------------------------------------------------
 
 pub fn main() -> Nil {
+  let assert Ok(_) = build.compile_components()
   let registry = process.new_name("registry")
   let content = booklet.new(build.collect_content())
 
@@ -50,24 +49,34 @@ pub fn main() -> Nil {
 
 // FILE WATCHERS ---------------------------------------------------------------
 
+type Change {
+  AssetChanged(String)
+  ContentChanged(Route)
+  SourceChanged
+  ComponentsChanged
+}
+
+fn broadcast(registry: Name(Message(Change)), change: Change) -> Nil {
+  let registry = group_registry.get_registry(registry)
+  let subscribers = group_registry.members(registry, "changes")
+  use subscriber <- list.each(subscribers)
+  process.send(subscriber, change)
+}
+
 fn watch_assets(
-  registry: Name(Message(String)),
+  registry: Name(Message(Change)),
 ) -> ChildSpecification(Watcher) {
   polly.new()
   |> polly.interval(100)
   |> polly.add_dir("assets")
   |> polly.add_callback(fn(event) {
-    let registry = group_registry.get_registry(registry)
-    let subscribers = group_registry.members(registry, "assets")
-    use subscriber <- list.each(subscribers)
-
-    process.send(subscriber, event.path)
+    broadcast(registry, AssetChanged(event.path))
   })
   |> polly.supervised
 }
 
 fn watch_content(
-  registry: Name(Message(String)),
+  registry: Name(Message(Change)),
   content: Booklet(Dict(Route, Post)),
 ) -> ChildSpecification(Watcher) {
   polly.new()
@@ -86,47 +95,45 @@ fn watch_content(
       Error(_) -> dict.delete(_, route)
     })
 
-    let registry = group_registry.get_registry(registry)
-    let subscribers = group_registry.members(registry, "content")
-    use subscriber <- list.each(subscribers)
-
-    process.send(subscriber, path)
+    broadcast(registry, ContentChanged(route))
   })
   |> polly.supervised
 }
 
 fn watch_source(
-  registry: Name(Message(String)),
+  registry: Name(Message(Change)),
 ) -> ChildSpecification(Watcher) {
   polly.new()
   |> polly.interval(100)
   |> polly.add_dir("src")
-  |> polly.add_callback(fn(_) {
-    let result =
-      child_process.from_name("gleam")
-      |> child_process.arg("build")
-      |> child_process.run(mode: stdio.capture(True))
+  |> polly.add_dir("components/src")
+  |> polly.add_callback(fn(event) {
+    let change = case event.path {
+      "components/src/" <> _ -> ComponentsChanged
+      _ -> SourceChanged
+    }
 
-    case result {
-      Error(error) ->
-        io.println_error(child_process.describe_start_error(error))
-      Ok(Output(status_code: 0, ..)) -> {
-        case reload_modified_modules() {
-          Error(error) -> io.println_error(error)
-          Ok(Nil) -> {
-            let registry = group_registry.get_registry(registry)
-            let subscribers = group_registry.members(registry, "source")
-            use subscriber <- list.each(subscribers)
-
-            process.send(subscriber, "")
-          }
-        }
-      }
-
-      Ok(Output(output:, ..)) -> io.println_error(output)
+    case rebuild(change) {
+      Ok(Nil) -> broadcast(registry, change)
+      Error(Nil) -> Nil
     }
   })
   |> polly.supervised
+}
+
+fn rebuild(change: Change) -> Result(Nil, Nil) {
+  use _ <- result.try(build.compile_site())
+  use _ <- result.try(case change {
+    ComponentsChanged -> build.compile_components()
+    _ -> Ok([])
+  })
+  reload()
+}
+
+fn reload() -> Result(Nil, Nil) {
+  use error <- result.try_recover(reload_modified_modules())
+  io.println_error(error)
+  Error(Nil)
 }
 
 @external(erlang, "serve_ffi", "reload_modified_modules")
@@ -135,7 +142,7 @@ fn reload_modified_modules() -> Result(Nil, String)
 // WEB SERVER ------------------------------------------------------------------
 
 fn serve_site(
-  registry: Name(Message(String)),
+  registry: Name(Message(Change)),
   content: Booklet(Dict(Route, Post)),
 ) -> ChildSpecification(SocketAddress) {
   let server = {
@@ -158,16 +165,28 @@ fn serve_assets(
   request: Request(Connection),
   next: fn() -> Response(Body),
 ) -> Response(Body) {
-  use <- bool.lazy_guard(!string.starts_with(request.path, "/assets/"), next)
-  let assert "/" <> path = request.path
+  case request.path_segments(request) {
+    ["assets", "components", ..path] -> {
+      let path = list.fold(path, build.component_dev_dir, filepath.join)
+      serve_file(request, path, next)
+    }
+    ["assets", ..path] -> {
+      let path = list.fold(path, "assets", filepath.join)
+      serve_file(request, path, next)
+    }
+    _ -> next()
+  }
+}
 
-  case simplifile.is_file(path) {
-    Ok(False) | Error(_) -> next()
-    Ok(True) -> {
-      let assert Ok(ext) = filepath.extension(path)
-      let assert Ok(file) =
-        ewe.file(request.body, path, offset: None, limit: None)
-
+fn serve_file(
+  request: Request(Connection),
+  path: String,
+  next: fn() -> Response(Body),
+) -> Response(Body) {
+  case ewe.file(request.body, path, offset: None, limit: None) {
+    Error(_) -> next()
+    Ok(file) -> {
+      let ext = filepath.extension(path) |> result.unwrap("")
       let mime = marceau.extension_to_mime_type(ext)
 
       response.new(200)
@@ -236,9 +255,12 @@ fn serve_pages(
               });
             });
 
+            eventSource.addEventListener('reload', () => location.reload());
             eventSource.addEventListener('content-change', (event) => {
               console.log('Content changed:', event.data);
-              document.body.innerHTML = event.data;
+              const { html, scripts } = JSON.parse(event.data);
+              document.body.setHTMLUnsafe(html);
+              scripts.forEach(src => import(src));
             })
           "
         }),
@@ -266,7 +288,7 @@ fn serve_pages(
 
 fn serve_sse(
   request: Request(Connection),
-  registry: Name(Message(String)),
+  registry: Name(Message(Change)),
   content: Booklet(Dict(Route, Post)),
   next: fn() -> Response(Body),
 ) -> Response(Body) {
@@ -275,6 +297,7 @@ fn serve_sse(
   let route =
     request.get_query(request)
     |> result.try(list.key_find(_, "path"))
+    |> result.map(filepath.strip_extension)
     |> result.try(route.parse)
 
   use _, selector <-
@@ -295,65 +318,23 @@ fn serve_sse(
       on_close: fn(_) { Nil },
     )
 
-  let self = process.self()
   let registry = group_registry.get_registry(registry)
-
-  let selector =
-    selector
-    |> process.merge_selector(on_asset_change(registry, self))
-    |> process.merge_selector(on_content_change(registry, self, content, route))
-    |> process.merge_selector(on_source_change(registry, self, content, route))
+  let subject = group_registry.join(registry, "changes", process.self())
+  let selector = {
+    use change <- process.select_map(selector, subject)
+    case change, route {
+      AssetChanged(path), _ ->
+        Some(ewe.event("/" <> path) |> ewe.event_name("asset-change"))
+      _, Error(_) -> None
+      ContentChanged(changed), Ok(route) if changed != route -> None
+      ContentChanged(_), Ok(route) | SourceChanged, Ok(route) ->
+        content_changed(route, booklet.get(content))
+      ComponentsChanged, Ok(_) ->
+        Some(ewe.event("") |> ewe.event_name("reload"))
+    }
+  }
 
   #(Nil, selector)
-}
-
-fn on_asset_change(
-  registry: GroupRegistry(String),
-  self: Pid,
-) -> Selector(Option(SseEvent)) {
-  let subject = group_registry.join(registry, "assets", self)
-  use path <- process.select_map(process.new_selector(), subject)
-
-  ewe.event(path)
-  |> ewe.event_name("asset-change")
-  |> Some
-}
-
-fn on_source_change(
-  registry: GroupRegistry(String),
-  self: Pid,
-  content: Booklet(Dict(Route, Post)),
-  route: Result(Route, Nil),
-) -> Selector(Option(SseEvent)) {
-  case route {
-    Error(_) -> process.new_selector()
-    Ok(route) -> {
-      let subject = group_registry.join(registry, "source", self)
-      use _ <- process.select_map(process.new_selector(), subject)
-
-      content_changed(route, booklet.get(content))
-    }
-  }
-}
-
-fn on_content_change(
-  registry: GroupRegistry(String),
-  self: Pid,
-  content: Booklet(Dict(Route, Post)),
-  route: Result(Route, Nil),
-) -> Selector(Option(SseEvent)) {
-  case route {
-    Error(_) -> process.new_selector()
-    Ok(route) -> {
-      let subject = group_registry.join(registry, "content", self)
-      use path <- process.select_map(process.new_selector(), subject)
-
-      case route.parse(path) {
-        Ok(r) if r == route -> content_changed(route, booklet.get(content))
-        Ok(_) | Error(_) -> None
-      }
-    }
-  }
 }
 
 fn content_changed(
@@ -361,12 +342,17 @@ fn content_changed(
   documents: Dict(Route, Post),
 ) -> Option(SseEvent) {
   case dict.get(documents, route) {
-    Ok(post) ->
-      page.view_content(post.title, post.content)
-      |> element.to_string
+    Ok(post) -> {
+      let html = page.view_content(post.title, post.content)
+      json.object([
+        #("html", json.string(element.to_string(html))),
+        #("scripts", json.array(page.scripts(post), json.string)),
+      ])
+      |> json.to_string
       |> ewe.event
       |> ewe.event_name("content-change")
       |> Some
+    }
 
     Error(_) -> None
   }

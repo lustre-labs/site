@@ -118,11 +118,11 @@ popular by Elm where it's commonly known as The Elm Architecture, or TEA. Drink
 up! 🫖
 
 ``` =embed
-kind = "diagram"
+kind = "component"
+name = "mvu"
 
-[config]
-kind = "mvu"
-title = "Lustre's core update loop."
+[attributes]
+diagram-title = "Lustre's core update loop."
 description = """
   A diagram illustrating the flow of messages through the model-view-update
   architecture. Messages are passed into an update function, which results in a

@@ -24,6 +24,9 @@ jobs:
           gleam-version: "1.19.0"
           rebar3-version: "3"
 
+      - name: Install esbuild
+        run: npm install --global esbuild@0.28.0
+
       - name: Install rsvg-convert
         run: |
           sudo apt-get update

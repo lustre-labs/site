@@ -6,6 +6,7 @@ import gleam/result
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
+import site/ui/attributes
 import site/ui/icon
 import tom.{type Toml}
 
@@ -79,13 +80,13 @@ fn view_action(action: Action) -> Element(_) {
 //
 
 pub fn from_embed(
-  attributes: List(Attribute(_)),
+  values: Dict(String, String),
   config: Dict(String, Toml),
 ) -> Element(a) {
   let assert Ok(entries) = tom.get_array(config, ["actions"])
   let actions = list.map(entries, action_from_embed)
 
-  view(attributes, actions)
+  view(attributes.from_dict(values), actions)
 }
 
 fn action_from_embed(toml: Toml) -> Action {

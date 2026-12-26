@@ -2,7 +2,7 @@
 
 import gleam/list
 import jot
-import lustre/attribute.{attribute}
+import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
 import site
@@ -19,6 +19,12 @@ const github = "https://github.com/lustre-labs/lustre"
 const discord = "https://discord.gg/Fm8Pwmy"
 
 // VIEW ------------------------------------------------------------------------
+
+pub fn scripts(post: Post) -> List(String) {
+  post.scripts
+  |> list.append(djot.scripts(post.content.content))
+  |> list.unique
+}
 
 pub fn view(head: List(Element(_)), post: Post) -> Element(_) {
   html.html([attribute.lang("en")], [
@@ -57,18 +63,10 @@ pub fn view(head: List(Element(_)), post: Post) -> Element(_) {
         attribute.href("/assets/css/base.css"),
       ]),
 
-      element.fragment(
-        list.map(post.scripts, fn(src) {
-          html.script(
-            [
-              attribute.src(src),
-              attribute.type_("module"),
-              attribute("defer", ""),
-            ],
-            "",
-          )
-        }),
-      ),
+      element.fragment({
+        use src <- list.map(scripts(post))
+        html.script([attribute.src(src), attribute.type_("module")], "")
+      }),
 
       element.fragment(head),
     ]),

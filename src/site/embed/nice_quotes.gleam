@@ -6,12 +6,13 @@ import gleam/list
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
+import site/ui/attributes
 import tom.{type Toml}
 
 // ELEMENTS --------------------------------------------------------------------
 
 ///
-/// 
+///
 pub fn view(
   attributes: List(Attribute(_)),
   children: List(Element(_)),
@@ -23,7 +24,7 @@ pub fn view(
 }
 
 ///
-/// 
+///
 pub fn view_quote(content: String, index: Int) -> Element(_) {
   let highlighted = index % 3 == 0
   let mode = case highlighted {
@@ -51,10 +52,10 @@ pub fn view_quote(content: String, index: Int) -> Element(_) {
   ])
 }
 
-// 
+//
 
 pub fn from_embed(
-  attributes: List(Attribute(_)),
+  values: Dict(String, String),
   config: Dict(String, Toml),
 ) -> Element(a) {
   let assert Ok(quotes) = tom.get_array(config, ["quotes"])
@@ -63,5 +64,5 @@ pub fn from_embed(
     |> list.filter_map(tom.as_string)
     |> list.index_map(view_quote)
 
-  view(attributes, quotes)
+  view(attributes.from_dict(values), quotes)
 }

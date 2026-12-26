@@ -1,0 +1,6 @@
+name = "components"
+version = "1.0.0"
+
+[dependencies]
+gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+lustre = ">= 5.8.0 and < 6.0.0"

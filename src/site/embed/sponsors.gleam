@@ -16,6 +16,7 @@ import gleam/string
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
+import site/ui/attributes
 import tom.{type Toml}
 
 // CONSTANTS -------------------------------------------------------------------
@@ -111,13 +112,13 @@ fn view_sponsor(sponsor: Sponsor) -> Element(_) {
 // EMBEDS ----------------------------------------------------------------------
 
 pub fn from_embed(
-  attributes: List(Attribute(_)),
+  values: Dict(String, String),
   config: Dict(String, Toml),
 ) -> Element(a) {
   let count = tom.get_int(config, ["count"]) |> result.unwrap(page_size)
 
   case fetch_current_sponsors(count) {
-    Ok([_, ..] as sponsors) -> view(attributes, sponsors)
+    Ok([_, ..] as sponsors) -> view(attributes.from_dict(values), sponsors)
     Ok([]) | Error(_) -> element.none()
   }
 }

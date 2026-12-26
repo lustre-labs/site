@@ -590,10 +590,47 @@
       stroke-dasharray: none;
     }
 
-    & [data-diagram-role="proposed"] {
+    .message-background {
+      fill: var(--diagram-ink);
+      fill-opacity: 0.055;
+      stroke: none;
+    }
+
+    .active {
       stroke-width: var(--diagram-stroke-secondary, 1);
       opacity: var(--diagram-opacity-hidden, 0.32);
       stroke-dasharray: 3 5;
+    }
+
+    .canvas {
+      touch-action: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse .feedback {
+        animation: diagram-arrow 600ms;
+      }
+
+      .pulse text {
+        animation: diagram-update 600ms 300ms;
+      }
+
+      .pulse .forward {
+        animation: diagram-arrow 600ms 500ms;
+      }
+    }
+  }
+
+  @keyframes diagram-arrow {
+    from {
+      stroke: var(--syntax-variant-text);
+      stroke-width: 2;
+    }
+  }
+
+  @keyframes diagram-update {
+    from {
+      fill: var(--syntax-variant-text);
     }
   }
 }

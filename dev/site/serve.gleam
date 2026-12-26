@@ -219,8 +219,13 @@ fn serve_pages(
               console.log('Asset changed:', event.data);
               const path = event.data;
               const timestamp = Date.now();
+              const roots = [document];
+              document.querySelectorAll('.embed').forEach(el => {
+                if (el.shadowRoot) roots.push(el.shadowRoot);
+              });
+              const findAll = selector => roots.flatMap(root => [...root.querySelectorAll(selector)]);
 
-              document.querySelectorAll('[href]').forEach((el) => {
+              findAll('[href]').forEach((el) => {
                 const url = new URL(el.href, location.href);
                 if (url.pathname === path) {
                   url.searchParams.set('t', timestamp);
@@ -228,7 +233,7 @@ fn serve_pages(
                 }
               });
 
-              document.querySelectorAll('[src]').forEach((el) => {
+              findAll('[src]').forEach((el) => {
                 const url = new URL(el.src, location.href);
                 if (url.pathname === path) {
                   url.searchParams.set('t', timestamp);
@@ -236,11 +241,11 @@ fn serve_pages(
                 }
               });
 
-              document.querySelectorAll('link[rel=\"stylesheet\"]').forEach((el) => {
+              findAll('link[rel=\"stylesheet\"]').forEach((el) => {
                 try {
                   for (const rule of el.sheet?.cssRules ?? []) {
                     if (rule instanceof CSSImportRule) {
-                      const importUrl = new URL(rule.href, location.href);
+                      const importUrl = new URL(rule.href, el.href);
 
                       if (importUrl.pathname === path) {
                         const url = new URL(el.href, location.href);
